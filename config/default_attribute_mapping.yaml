@@ -33,7 +33,7 @@
 # ---------------------------------------------------------------------------
 attribute_mapping:
 
-    # Landcover polygons. `catland` indexes the surface_params table (LOD2).
+    # Landcover polygons. `catland` indexes the surface_params table (LOD3).
     landcover:
         catland:   catland       # legacy name e.g. katland
         catlandd:  catlandd       # legacy name e.g. katlandd
@@ -47,7 +47,7 @@ attribute_mapping:
     imported_streetmap:
         osm_id: osm_id
 
-    # Roof footprints (LOD2). `thickness` = roof layer thickness.
+    # Roof footprints (LOD3). `thickness` = roof layer thickness.
     roofs:
         thickness: thickness      # legacy name e.g. tloustka
 
@@ -60,7 +60,7 @@ attribute_mapping:
         crownshp:  crownshp       # legacy name e.g. tvarkor (crown shape)
         tree_type: tree_type      # legacy name e.g. typstr / treetype
 
-    # Vertical wall lines (LOD2). `*d` = lower levels, `*u` = upper levels.
+    # Vertical wall lines (LOD3). `*d` = lower levels, `*u` = upper levels.
     walls:
         wallcatd:  wallcatd       # legacy name e.g. stenakatd (surface_params code, lower)
         wallcatu:  wallcatu       # legacy name e.g. stenakath (surface_params code, upper)

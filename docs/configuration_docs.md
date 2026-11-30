@@ -126,8 +126,8 @@
 | **tables.surface_params** | surface_params | Table with physical constant for specific surfaces |
 | **tables.building_walls** | building_walls | Table for building wall, parameters feed into building_pars |
 | **tables.surfaces** | surfaces | Table for PALM orthogonal building_surface_params |
-| **tables.walls** | walls | LOD2 wall lines (input vector, copied into the case schema) |
-| **tables.roofs** | roofs | LOD2 roof polygons (input vector) |
+| **tables.walls** | walls | LOD3 wall lines (input vector, copied into the case schema) |
+| **tables.roofs** | roofs | LOD3 roof polygons (input vector) |
 | **tables.trees** | trees | Tree input (points with crown and trunk attributes) |
 | **tables.trees_grid** | trees_grid | Gridded tree LAD/BAD built by the `lad` task |
 | **tables.lai** | lai | Leaf area index raster (input, used with **canopy.using_lai**) |
@@ -178,7 +178,7 @@
 | **force_building_boundary_dist** | 3 | Distance in grid cells for **force_building_boundary**; real distance = value × dx |
 | **crop_small_buildings** | False | Crop small buildings, especially in case of slanted faces |
 | **small_buildings_area** | 20 | Area in grid points for cropped building if enables |
-| **do_cct** | False | Cut-cell topography: slanted terrain, wall and roof faces, written into the static driver by `cct_driver` (run it instead of `static_driver`). Needs a DEM and a building-height raster; switches LOD2 and 3-D buildings off. Experimental, see [cut_cell_topo.md](cut_cell_topo.md) |
+| **do_cct** | False | Cut-cell topography: slanted terrain, wall and roof faces, written into the static driver by `cct_driver` (run it instead of `static_driver`). Needs a DEM and a building-height raster; switches LOD3 and 3-D buildings off. Experimental, see [cut_cell_topo.md](cut_cell_topo.md) |
 | **slanted_pars.max_dist** | 2.0 | m; (CCT) building polygons closer than this are merged |
 | **slanted_pars.simplify_dist** | 3.0 | m; (CCT) tolerance for simplifying the merged building outlines |
 | **slanted_pars.min_seg** | 2.0 | m; (CCT) outline segments shorter than twice this are corrected |
@@ -513,7 +513,7 @@
 | **soil_moisture_adjust.36** | 1.0 | Prepared, not yet implemented, missing in PALM code |
 | **building_pars_repl.#** | [ [ 99999, 0.5 ], [ 99999, 0.5 ] ] | List of specific replacements in building pars, more info in docs |
 | **building_surface_pars_repl.#** | [ [ 99999, 0.5 ], [ 99999, 0.5 ] ] | List of specific replacement in building surface pars, more info in docs |
-| **surface_params_file** | surface_params.csv | CSV with the physical parameters of each surface material code (albedo, emissivity, roughness, heat capacity, conductivity, thickness). Loaded into the case schema for LOD2 runs; a relative path resolves against `config/` |
+| **surface_params_file** | surface_params.csv | CSV with the physical parameters of each surface material code (albedo, emissivity, roughness, heat capacity, conductivity, thickness). Loaded into the case schema for LOD3 runs; a relative path resolves against `config/` |
 | **buildings_pars_depricated** | False | Write the building parameters in the old per-variable layout (building_albedo_type, building_emissivity, building_fraction, building_heat_capacity, …) instead of `building_pars` |
 | **building_albedo_type** | see YAML | Formulas of the deprecated `building_albedo_type` variable, one per surface type (only with **buildings_pars_depricated**) |
 | **building_emissivity** | see YAML | Formulas of the deprecated `building_emissivity` variable (only with **buildings_pars_depricated**) |
@@ -645,4 +645,4 @@ PALM-GeM standardizes the column names of the imported vector layers during the
   layers that are simply absent never cause a failure. Surface-property lookup
   columns (emissivity, albedo, roughness, …) live in the user-provided
   `surface_params` table with a fixed schema and are **not** part of this
-  per-table renaming — see [LOD2](lod2.md).
+  per-table renaming — see [LOD3](lod3.md).

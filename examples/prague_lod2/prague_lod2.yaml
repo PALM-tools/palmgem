@@ -16,7 +16,7 @@
 # PALM-GeM. If not, see <https://www.gnu.org/licenses/>.
 
 # ===========================================================================
-# Prague city-centre LOD2 example.
+# Prague city-centre LOD3 example.
 #
 # A small (500 x 400 m, 1 m) detailed urban domain with 3D buildings, vertical
 # walls, roofs and individual trees. Run from the repository root with:
@@ -40,7 +40,7 @@ database:
 pg_owner: 'postgres'
 
 # --- Pipeline --------------------------------------------------------------
-# Import the GIS sources, build the domain (LOD2 is auto-enabled because
+# Import the GIS sources, build the domain (LOD3 is auto-enabled because
 # roofs/walls + a landcover catland column + surface_params are present), grid
 # the trees into leaf-area density, then write the static driver NetCDF.
 run_tasks:
@@ -126,7 +126,7 @@ data_imports:
 # mapping) and config/default_attribute_mapping.yaml.
 attribute_mapping:
     landcover:
-        catland:   katland         # surface_params code index (LOD2)
+        catland:   katland         # surface_params code index (LOD3)
     walls:
         wallcatd:  stenakatd        # surface_params code, lower wall levels
         wallcatu:  stenakath        # surface_params code, upper wall levels
@@ -143,7 +143,7 @@ attribute_mapping:
         crownshp:  tvarkor
         tree_type: typstr
 
-# Surface physical parameters (LOD2) are shipped with PALM-GeM as
+# Surface physical parameters (LOD3) are shipped with PALM-GeM as
 # config/surface_params.csv and built automatically by initialize_domain; the
 # identical table also lives in examples/prague_lod2/files/surface_params.csv
 # for reference. Override with `surface_params_file: <path>` if you customise it.

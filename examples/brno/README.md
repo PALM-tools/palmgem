@@ -15,4 +15,4 @@ Follow [preprocessor documentation](../../docs/run_preprocessor.md) for the full
 9. Review the static driver config [brno_palm.yaml](brno_palm.yaml) (`initialize_domain` + `static_driver`) and run: `python main.py -c examples/brno/brno_palm.yaml` — the driver is `output/brno_static.nc`, the log `logs/brno`.
 10. Check the PIDS findings in the log and the output in QGIS (see [checking results](../../docs/visualization.md)); add `qa_report` to `run_tasks` for an HTML report.
 
-> The input data is not shipped; these configurations follow the PALM-GeM 2.0 task layout but have not been re-run end to end with the city data since the 2.0 migration. The [Prague LOD2 example](../prague_lod2/prague_lod2.md) is the self-contained, verified one.
+> The input data is not shipped; these configurations follow the PALM-GeM 2.0 task layout but have not been re-run end to end with the city data since the 2.0 migration. The [Prague LOD3 example](../prague_lod2/prague_lod2.md) is the self-contained, verified one.

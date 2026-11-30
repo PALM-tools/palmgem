@@ -17,8 +17,8 @@ Fractions below `landcover.min_fraction` are nullified (treated as zero). A grid
 ## Limitations
 
 - Not yet emitted to the static driver (see Status above).
-- Not compatible with LOD2 parametrization.
-- Only PALM-type-level fractions are supported; per-material fractions require LOD2.
+- Not compatible with LOD3 parametrization.
+- Only PALM-type-level fractions are supported; per-material fractions require LOD3.
 
 ## Configuration keys
 

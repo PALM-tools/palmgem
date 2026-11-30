@@ -153,7 +153,9 @@ begin
         end if;
 
         max_lad_ji = tl * lad_red;
-        max_bad_ji = tl * coef * bad_coef;
+        -- per-cell cap like max_lad_ji; coef (cell overlap) is set only in
+        -- the cell loop below, here it was the last cell of the previous tree
+        max_bad_ji = tl * bad_coef;
 
         -- calculate min and max layer of the tree crown and trunk
         nbad = cast(floor(tb/dz) as integer);

@@ -19,7 +19,7 @@ The static driver preparation workflow:
 
 See [docs/install.md](docs/install.md) for full setup instructions (PostgreSQL+PostGIS, GDAL tools, Python environment, SQL function loading).
 
-Quick start, using the self-contained [Prague LOD2 example](examples/prague_lod2/prague_lod2.md) (all its input data ships in the repository):
+Quick start, using the self-contained [Prague LOD3 example](examples/prague_lod2/prague_lod2.md) (all its input data ships in the repository):
 
 ```bash
 python -m venv .venv
@@ -53,7 +53,7 @@ Run the tests with `pip install -r requirements-dev.txt` and `pytest -m "not int
 | Checking and visualizing results (QGIS, QA report, PIDS checks) | [docs/visualization.md](docs/visualization.md) |
 | Cut-cell topography | [docs/cut_cell_topo.md](docs/cut_cell_topo.md) |
 | 3D buildings | [docs/buildings_3d.md](docs/buildings_3d.md) |
-| LOD2 surface parameters | [docs/lod2.md](docs/lod2.md) |
+| LOD3 surface parameters | [docs/lod3.md](docs/lod3.md) |
 | Trees | [docs/tree.md](docs/tree.md) |
 | Leaf area density | [docs/lad.md](docs/lad.md) |
 | Surface fractions | [docs/surf_frac.md](docs/surf_frac.md) |
@@ -61,7 +61,7 @@ Run the tests with `pip install -r requirements-dev.txt` and `pytest -m "not int
 
 ## Examples
 
-- [Prague LOD2](examples/prague_lod2/prague_lod2.md): self-contained (input data included), runs end to end.
+- [Prague LOD3](examples/prague_lod2/prague_lod2.md): self-contained (input data included), runs end to end.
 - City configurations for UrbanAtlas + OSM + EU-DEM inputs (download the data yourself; see each README): [Berlin](examples/berlin/README.md), [Prague](examples/prague/README.md), [Brno](examples/brno/README.md), [Bergen](examples/bergen/README.md).
 
 ## Benchmark
@@ -82,7 +82,7 @@ Run the tests with `pip install -r requirements-dev.txt` and `pytest -m "not int
 | Berlin | 1.28 × 1.28 | 256 × 256 | 123 s |
 | Berlin | 2.56 × 2.56 | 512 × 512 | 30 min |
 | Berlin | 4.00 × 4.00 | 800 × 800 | 67 min |
-| Prague LOD2 | 0.5 × 0.4 | 500 × 400 | 6 min |
+| Prague LOD3 | 0.5 × 0.4 | 500 × 400 | 6 min |
 
 ## Example output
 
@@ -95,7 +95,7 @@ Run the tests with `pip install -r requirements-dev.txt` and `pytest -m "not int
 
 ## Project status
 
-PALM-GeM produces static drivers for most larger EU cities using UrbanAtlas + OSM + EU-DEM. Extensions include cut-cell topography (CCT), individual tree LAD, and LOD2-based detailed surface parameterization (vegetation, building materials, building surface parameters).
+PALM-GeM produces static drivers for most larger EU cities using UrbanAtlas + OSM + EU-DEM. Extensions include cut-cell topography (CCT), individual tree LAD, and LOD3-based detailed surface parameterization (vegetation, building materials, building surface parameters).
 
 Known limitation: sub-grid [surface fractions](docs/surf_frac.md) are computed in PostGIS but not yet written to the static driver (PALM does not consume them yet).
 

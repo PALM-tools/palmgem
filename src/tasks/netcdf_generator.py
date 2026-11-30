@@ -21,7 +21,7 @@ class StaticDriverGen(BaseTask):
 
     def run(self):
         """ """
-        # Derive has_buildings / lod2 / ... and oro_min / origin_z from the schema
+        # Derive has_buildings / lod3 / ... and oro_min / origin_z from the schema
         # when this task runs on its own (staged run), so it does not require
         # initialize_domain in-process.
         ensure_capability_flags(self.cfg, self.db)
@@ -58,7 +58,7 @@ class StaticDriverGen(BaseTask):
             if self.cfg.has_3d_buildings:
                 self.write_buildings_3d()
 
-            if self.cfg.lod2:
+            if self.cfg.lod3:
                 self.test_building_insulation()
 
                 if self.cfg.buildings_pars_depricated:
@@ -70,7 +70,7 @@ class StaticDriverGen(BaseTask):
                 self.write_building_surface_pars()
                 self.write_albedo_pars()
 
-        if self.cfg.lod2:
+        if self.cfg.lod3:
             self.write_pavement_pars()
             self.write_subsurface_pars()
             self.write_water_pars()
@@ -81,7 +81,7 @@ class StaticDriverGen(BaseTask):
         if self.cfg.has_trees or self.cfg.canopy.using_lai:
             self.write_canopy()
 
-        if not self.cfg.lod2 and self.cfg.prepare_albedo_type:
+        if not self.cfg.lod3 and self.cfg.prepare_albedo_type:
             self.write_albedo_pars_config()
 
         if self.cfg.slurb:
@@ -552,7 +552,7 @@ class StaticDriverGen(BaseTask):
         self.write_type_variable(vn, 'pavement type', vt_b, self.cfg.fill_values, 0, sql_query=sql_type, params=params)
 
     def write_pavement_pars(self):
-        """ LOD 2 option"""
+        """ LOD3 option"""
         vt_f4 = 'f4'
         ny, nx = self.cfg.domain.ny, self.cfg.domain.nx
         # 2a. surface parameters (pavement_pars)
@@ -622,7 +622,7 @@ class StaticDriverGen(BaseTask):
     def write_water(self):
         """
         writes water types and physical parameters to the netcdf driver.
-        handles temperature initialization and additional lod2 surface parameters.
+        handles temperature initialization and additional lod3 surface parameters.
         """
         vn = "water_type"
         vt_b = 'b'
@@ -689,7 +689,7 @@ class StaticDriverGen(BaseTask):
         vn_pars = "water_pars"
         ny, nx = self.cfg.domain.ny, self.cfg.domain.nx
         for par in self.cfg.water_pars._settings.keys():
-            sql_lod2 = f"""
+            sql_lod3 = f"""
                 select 
                     case when l.type is not null then {self.cfg.water_pars[par]} else null end 
                 from "{self.cfg.domain.case_schema}"."{self.cfg.tables.grid}" g    
@@ -699,7 +699,7 @@ class StaticDriverGen(BaseTask):
                     on p.code = l.catland 
                 order by g.j, g.i
             """
-            res_raw = self.execute(sql_lod2, (self.cfg.type_range.water_min, self.cfg.type_range.water_max))
+            res_raw = self.execute(sql_lod3, (self.cfg.type_range.water_min, self.cfg.type_range.water_max))
             res = [self.cfg.fill_values[vt_f4] if x[0] is None else x[0] for x in res_raw]
             var_data = np.reshape(np.asarray(res, dtype=vt_f4), (ny, nx))
             var_data = np.nan_to_num(var_data, copy=False, nan=self.cfg.fill_values[vt_f4])
@@ -750,7 +750,7 @@ class StaticDriverGen(BaseTask):
                                  params=params)
 
     def write_vegatation_pars(self):
-        """ Write LOD2 vegatation parameters to the netcdf driver."""
+        """ Write LOD3 vegatation parameters to the netcdf driver."""
         vt_f4 = 'f4'
         ny, nx = self.cfg.domain.ny, self.cfg.domain.nx
         vn_pars = "vegetation_pars"
@@ -837,7 +837,7 @@ class StaticDriverGen(BaseTask):
 
         # 2. soil moisture adjustments (custom extension)
         # rewritten and kept commented as requested
-        # if self.cfg.lod2 and len(self.cfg.soil_moisture_adjust._settings) > 0:
+        # if self.cfg.lod3 and len(self.cfg.soil_moisture_adjust._settings) > 0:
         #     vn_sm = 'soil_moisture_adjust'
         #     vt_f4 = 'f4'
         #
@@ -1260,7 +1260,7 @@ class StaticDriverGen(BaseTask):
                 """)
                 layer = np.reshape(np.asarray([x[0] for x in res], dtype=vt), (ny, nx))
                 lad[l] += layer
-                bad[l] += 0.1 * layer            # branch area density: 10 % of lad
+                bad[l] += self.cfg.trees.bad_coef * layer   # branch area density: bad_coef (0.1) of lad
 
         np.minimum(lad, self.LAD_MAX, out=lad)
 
@@ -3151,11 +3151,11 @@ class CCTDriverGen(CctProcessing, StaticDriverGen):
 
     def slanted_write_nc(self):
         """
-        writes whole slanted surface geometry (lod2) to the netcdf file.
+        writes whole slanted surface geometry (file attribute LOD = 2) to the netcdf file.
         handles vertices (coords, indices, shifts), face centers, normals,
         areas, and pids surface type classifications.
         """
-        progress('Creating slanted surface geometry (lod2) - complete transfer')
+        progress('Creating slanted surface geometry - complete transfer')
         schema = self.cfg.domain.case_schema
         origin_x, origin_y = self.cfg.domain.origin_x, self.cfg.domain.origin_y
         empty_vert = self.cfg.slanted_pars.empty_vert
@@ -3165,8 +3165,8 @@ class CCTDriverGen(CctProcessing, StaticDriverGen):
         num_vert = self.execute(sql_count_vert)[0][0]
 
         self.nc_create_dimension('cct_num_vert', num_vert)
-        # LOD 2 here marks the slanted-surface geometry level (as pre-2.0 wrote
-        # it, next to empty_vert for the slanted-surface reader), not the LOD2
+        # LOD = 2 here marks the slanted-surface geometry level (as pre-2.0 wrote
+        # it, next to empty_vert for the slanted-surface reader), not the LOD3
         # walls/roofs material parametrisation, which is off with do_cct
         self.ncfile.setncattr('LOD', 2)
         self.ncfile.setncattr('empty_vert', empty_vert)

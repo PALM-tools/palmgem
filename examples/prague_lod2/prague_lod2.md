@@ -1,6 +1,6 @@
-# Prague city-centre — LOD2 example
+# Prague city-centre — LOD3 example
 
-A small, fully featured **LOD2** test case: a 500 × 400 m patch of the Prague
+A small, fully featured **LOD3** test case: a 500 × 400 m patch of the Prague
 (Czech Republic) city centre at **1 m** resolution, with detailed 3D buildings,
 vertical walls, roofs, individual trees and surface physics.
 
@@ -51,7 +51,7 @@ All layers are projected to **EPSG:32633** (UTM zone 33N), DEM included.
    | task | does |
    |------|------|
    | `gis_import` | load the vectors/rasters above into the `inputs_prague_lod2` schema |
-   | `initialize_domain` | build the grid; **LOD2 auto-enables** (roofs + walls + `catland` + surface params) |
+   | `initialize_domain` | build the grid; **LOD3 auto-enables** (roofs + walls + `catland` + surface params) |
    | `lad` | grid the trees into leaf-area density |
    | `static_driver` | write the NetCDF static driver |
 

@@ -25,11 +25,11 @@ class InitializeDomainTask(BaseTask):
     def check_surface_params(self):
         """
         build the case-schema surface_params table from the configured CSV and
-        enable lod2 routines when the landcover carries a catland column.
+        enable lod3 routines when the landcover carries a catland column.
 
         Surface params are a material-properties lookup keyed by integer code,
         shipped as config/surface_params.csv and pointed to by the
-        surface_params_file config key (a user can override it). LOD2 surface
+        surface_params_file config key (a user can override it). LOD3 surface
         params only apply when the input landcover has a catland column that
         references these codes; without it the flag stays off and the CSV is
         not loaded.
@@ -58,11 +58,11 @@ class InitializeDomainTask(BaseTask):
         sp_file = getattr(self.cfg, 'surface_params_file', None)
         if not sp_file or not os.path.exists(sp_file):
             warning(f'catland present but surface params file not found ({sp_file}); '
-                    'disabling lod2 surface params')
+                    'disabling lod3 surface params')
             self.cfg.update_setting('has_surface_params', False)
             return
 
-        progress(f'loading surface params from {sp_file}; applying lod2 routines')
+        progress(f'loading surface params from {sp_file}; applying lod3 routines')
         df = pd.read_csv(sp_file)
 
         # rebuild the table cleanly each run, then restore the code primary key
@@ -492,14 +492,14 @@ class InitializeDomainTask(BaseTask):
         # initial building flag based on raster height table
         self.cfg.update_setting('has_buildings', self.cfg.tables.buildings_height in self.cfg.rtabs)
 
-        # 1. determine if lod2 (detailed roofs/walls) can be applied
-        verbose('checking lod2 feasibility')
-        can_lod2 = (
+        # 1. determine if lod3 (detailed roofs/walls) can be applied
+        verbose('checking lod3 feasibility')
+        can_lod3 = (
                 self.cfg.has_surface_params and
                 self.cfg.tables.roofs in self.cfg.vtabs and
                 self.cfg.tables.walls in self.cfg.vtabs
         )
-        self.cfg.update_setting('lod2', can_lod2)
+        self.cfg.update_setting('lod3', can_lod3)
 
         # 5. final building presence check in landcover table
         sql_count = f"""
@@ -510,19 +510,19 @@ class InitializeDomainTask(BaseTask):
         if res[0][0] > 0:
             self.cfg.update_setting('has_buildings', True)
 
-        # 6. handle force_lsm_only constraint (removes usm/lod2 building heights)
+        # 6. handle force_lsm_only constraint (removes usm/lod3 building heights)
         self._apply_force_lsm_only()
 
         # 7. check for 3d building data (extras)
         has_3d = self.cfg.tables.extras_shp in self.cfg.vtabs and self.cfg.tables.extras in self.cfg.rtabs
 
         # cut-cell topography works on simplified building outlines only: the
-        # landcover is rebuilt from them, so LOD2 walls/roofs and 3-D structures
+        # landcover is rebuilt from them, so LOD3 walls/roofs and 3-D structures
         # cannot be carried along. Switch both off before anything uses them.
-        if self.cfg.do_cct and (self.cfg.lod2 or has_3d):
-            warning('do_cct: cut-cell topography runs without LOD2 and 3-D buildings; '
+        if self.cfg.do_cct and (self.cfg.lod3 or has_3d):
+            warning('do_cct: cut-cell topography runs without LOD3 and 3-D buildings; '
                     'ignoring walls/roofs parametrisation and extras')
-            self.cfg.update_setting('lod2', False)
+            self.cfg.update_setting('lod3', False)
             has_3d = False
         self.cfg.update_setting('has_3d_buildings', has_3d)
 
@@ -554,14 +554,14 @@ class InitializeDomainTask(BaseTask):
                         'if the lad task runs)', '; '.join(missing))
                 self.cfg.canopy.update_setting('using_lai', False)
 
-        # 9. check compatibility between surface fractions and lod2
-        if self.cfg.landcover.surface_fractions and self.cfg.lod2:
-            debug('lod2 is incompatible with surface fractions; disabling lod2')
-            self.cfg.update_setting('lod2', False)
+        # 9. check compatibility between surface fractions and lod3
+        if self.cfg.landcover.surface_fractions and self.cfg.lod3:
+            debug('lod3 is incompatible with surface fractions; disabling lod3')
+            self.cfg.update_setting('lod3', False)
 
 
     def _apply_force_lsm_only(self):
-        """Strips USM/LOD2 building data when force_lsm_only is enabled."""
+        """Strips USM/LOD3 building data when force_lsm_only is enabled."""
         if not self.cfg.force_lsm_only:
             return
         if self.cfg.tables.buildings_height in self.cfg.rtabs:
@@ -923,16 +923,16 @@ class InitializeDomainTask(BaseTask):
         """
         # cut-cell topography only, and only with a building-height raster.
         # Running it in any other case would merge buildings by convex hull
-        # and switch off 3-D buildings and LOD2.
+        # and switch off 3-D buildings and LOD3.
         if not (self.cfg.do_cct and self.cfg.tables.buildings_height in self.cfg.rtabs):
             return
         progress('starting preprocessing of building landcover geometries')
 
         # 1. validate compatibility with 3d buildings
         if self.cfg.has_3d_buildings:
-            warning('cut cell topography cannot be run with 3d buildings and lod 2; disabling flags')
+            warning('cut cell topography cannot be run with 3d buildings and lod3; disabling flags')
             self.cfg.update_setting('has_3d_buildings', False)
-            self.cfg.update_setting('lod2', False)
+            self.cfg.update_setting('lod3', False)
 
         # 2. create initial unioned building table
         debug(f'unifying building polygons within max_dist: {self.cfg.slanted_pars.max_dist}')
@@ -1061,7 +1061,7 @@ class InitializeDomainTask(BaseTask):
         self.execute(f'drop table if exists "{self.cfg.domain.case_schema}"."{lc_intersect}" cascade')
         # each merged outline keeps the building type of the original building
         # polygon it overlaps most (906 only when it overlaps none); the type
-        # is what PALM uses for the wall and roof properties without LOD2 data
+        # is what PALM uses for the wall and roof properties without LOD3 data
         tr = self.cfg.type_range
         sql_lc_int = f"""
             create table "{self.cfg.domain.case_schema}"."{lc_intersect}" as 
@@ -1572,9 +1572,9 @@ class InitializeDomainTask(BaseTask):
         # handle tuple formatting for the sql 'in' clause
         lids_tuple = tuple(lids_list) if len(lids_list) > 1 else f"({lids_list[0]})"
 
-        if self.cfg.lod2:
+        if self.cfg.lod3:
             cols = ['type', 'catland'] + self._landcover_optional_columns()
-            verbose(f'updating landcover with lod2 parameters ({", ".join(cols)})')
+            verbose(f'updating landcover with lod3 parameters ({", ".join(cols)})')
             sql_update = f"""
                 update "{self.cfg.domain.case_schema}"."{self.cfg.tables.landcover}" as l
                 set ({", ".join(cols)}) = (
@@ -1659,7 +1659,7 @@ class InitializeDomainTask(BaseTask):
         progress('polygon courtyard filling complete')
 
     def _landcover_optional_columns(self):
-        """The optional per-polygon LOD2 columns (albedo, emissivity) that the
+        """The optional per-polygon LOD3 columns (albedo, emissivity) that the
         case landcover actually has. The driver takes both from surface_params
         via catland; inputs may carry them under other names (e.g. the
         prague_lod2 'emisivita') or not at all, so updates must not assume
@@ -1678,8 +1678,8 @@ class InitializeDomainTask(BaseTask):
         debug('modifying buildings adjacent to domain boundary')
         dist_limit = self.cfg.force_building_boundary_dist * self.cfg.domain.dx
 
-        if self.cfg.lod2:
-            # modify both type and catland for lod2 (catland 32 = asphalt in
+        if self.cfg.lod3:
+            # modify both type and catland for lod3 (catland 32 = asphalt in
             # surface_params, which the driver reads albedo/emissivity from);
             # the per-polygon albedo/emissivity columns are optional inputs
             sets = ['type = 202', 'catland = 32']
@@ -1717,10 +1717,10 @@ class InitializeDomainTask(BaseTask):
         schema, landcover = self.cfg.domain.case_schema, self.cfg.tables.landcover
         tr = self.cfg.type_range
 
-        # same replacement as force_building_boundary: on lod2 the catland code
+        # same replacement as force_building_boundary: on lod3 the catland code
         # must follow the type, or the cropped polygon keeps a building material
         sets = ['type = 202']
-        if self.cfg.lod2:
+        if self.cfg.lod3:
             sets.append('catland = 32')
             optional = self._landcover_optional_columns()
             if 'albedo' in optional:
@@ -2803,7 +2803,7 @@ class InitializeDomainTask(BaseTask):
         """
         progress('connecting building roofs to the grid')
 
-        if not self.cfg.lod2:
+        if not self.cfg.lod3:
             return
 
         # 1. prepare the grid table with the rid column and index
@@ -2866,7 +2866,7 @@ class InitializeDomainTask(BaseTask):
         connects building wall lines with grid-based building walls and
         generates individual 2d surfaces (horizontal and vertical) for palm-4u.
         """
-        if not self.cfg.lod2:
+        if not self.cfg.lod3:
             return
         progress('processing building walls and individual surfaces')
 
@@ -3129,7 +3129,7 @@ class InitializeDomainTask(BaseTask):
         self.execute(sql_outer, (self.cfg.srid_palm,))
 
         # 2. handle individual building walls
-        verbose('checking for existing wall table (lod2 case)')
+        verbose('checking for existing wall table (lod3 case)')
         has_wall = self.execute(f"""
             select exists(
                 select 1 from information_schema.tables 
@@ -3349,7 +3349,7 @@ class InitializeDomainTask(BaseTask):
                          f'set nz = 3, height = 3 * %s where nz < 3 or height < 3 * %s', (self.cfg.domain.dz, self.cfg.domain.dz))
 
     def process_usm(self):
-        """ Urban surfaces, in this order: CCT outer walls/roofs, LOD2 roofs and walls, then the cyclic boundary condition
+        """ Urban surfaces, in this order: CCT outer walls/roofs, LOD3 roofs and walls, then the cyclic boundary condition
         last so that nothing after it modifies the boundary rows. """
         if self.cfg.do_cct:
             self.create_outer_walls_and_roofs_cct()

@@ -9,8 +9,8 @@ box case (synthetic, ~20 s)
     stored geometry.
 
 Prague smoke test (real data, ~2 min, skipped without inputs_prague_lod2)
-    A 64 x 64 m patch at 1 m around an isolated building of the Prague LOD2
-    example, run with its LOD2 inputs present (do_cct must switch LOD2 off):
+    A 64 x 64 m patch at 1 m around an isolated building of the Prague LOD3
+    example, run with its LOD3 inputs present (do_cct must switch LOD3 off):
     no errors, no split vertices, nearly every column covered exactly once.
 
 Both write into a temporary directory and drop their schemas afterwards.
@@ -137,7 +137,7 @@ def test_prague_patch_end_to_end(db, tmp_path):
     cfg.slanted_pars.update_setting('do_vtk', False)
     try:
         _run(cfg, db, ['initialize_domain', 'lad', 'cct_driver'])
-        assert cfg.lod2 is False
+        assert cfg.lod3 is False
         findings = validate_file(d.static_driver_file, load_pids_spec(cfg), 'static')
         errors = [f.message for f in findings if f.level == 'error']
         assert errors == [], errors

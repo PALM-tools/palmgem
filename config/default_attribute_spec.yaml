@@ -25,7 +25,7 @@
 #
 # The check runs only for tables that are actually imported, so level-of-detail
 # tables that are simply not present never trigger a failure. Tables are sorted
-# by name. Source of truth: docs/lod2.md (landcover / walls / roofs) and
+# by name. Source of truth: docs/lod3.md (landcover / walls / roofs) and
 # docs/tree.md (trees).
 #
 # NOTE for maintainers: the per-table split below is the current best mapping

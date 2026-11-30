@@ -18,7 +18,7 @@ def _column_exists(db, schema, table, column):
 def ensure_capability_flags(cfg, db):
     """Make the derived capability flags available without re-running initialize_domain.
 
-    ``has_buildings`` / ``has_3d_buildings`` / ``has_surface_params`` / ``lod2`` are
+    ``has_buildings`` / ``has_3d_buildings`` / ``has_surface_params`` / ``lod3`` are
     normally set in memory by :class:`InitializeDomainTask`. When a NetCDF or CCT
     task runs on its own (staged execution: a separate process that only emits the
     driver) those flags are absent, and reading them would raise ``AttributeError``.
@@ -29,7 +29,7 @@ def ensure_capability_flags(cfg, db):
     ``initialize_domain`` already set them, including config-driven adjustments such
     as ``force_lsm_only`` — is left exactly as-is.
     """
-    needed = ['has_buildings', 'has_3d_buildings', 'has_surface_params', 'lod2', 'has_trees']
+    needed = ['has_buildings', 'has_3d_buildings', 'has_surface_params', 'lod3', 'has_trees']
     if all(key in cfg._settings for key in needed):
         return
 
@@ -57,14 +57,14 @@ def ensure_capability_flags(cfg, db):
         and _table_exists(db, schema, cfg.tables.extras)
     )
 
-    # lod2: surface params + roof/wall geometry present, unless surface fractions win
-    lod2 = (
+    # lod3: surface params + roof/wall geometry present, unless surface fractions win
+    lod3 = (
         has_surface_params
         and _table_exists(db, schema, cfg.tables.roofs)
         and _table_exists(db, schema, cfg.tables.walls)
     )
-    if cfg.landcover.surface_fractions and lod2:
-        lod2 = False
+    if cfg.landcover.surface_fractions and lod3:
+        lod3 = False
 
     # trees present: the trees vector was copied to the case schema
     has_trees = _table_exists(db, schema, cfg.tables.trees)
@@ -73,7 +73,7 @@ def ensure_capability_flags(cfg, db):
         'has_buildings': has_buildings,
         'has_3d_buildings': has_3d_buildings,
         'has_surface_params': has_surface_params,
-        'lod2': lod2,
+        'lod3': lod3,
         'has_trees': has_trees,
     }.items():
         if key not in cfg._settings:

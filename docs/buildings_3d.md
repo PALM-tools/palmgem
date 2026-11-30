@@ -6,7 +6,7 @@ PALM-GeM supports 3D building structures including **bridges**, **overhanging st
 
 Standard (2D) buildings define a footprint with a single bottom-at-ground and a top at building height. The 3D extension allows the bottom of a building volume to be lifted off the ground:
 
-- **Bridge** — the grid cells between ground level and the bridge bottom are left open. The bridge bottom height is taken from the `extras` raster; the bridge top is at `extras + build_3d.bridge_width`.
+- **Bridge** — the grid cells between ground level and the bridge bottom are left open. The bridge top height is taken from the `extras` raster; the bridge bottom is at `extras - build_3d.bridge_width`.
 - **Overhang / passage** — the structure is first created as a standard 2D building. Wherever an `extras_shp` polygon is defined, the building bottom is raised to the height given by the `extras` raster, creating the void below.
 
 With this approach only a single empty zone per column is supported. Support for multiple void zones (e.g. stacked balconies) is planned for future releases.
@@ -33,7 +33,7 @@ Two additional tables must be imported into PostGIS for the 3D buildings feature
 
 | Attribute | Type | Values | Description |
 |:----------|:-----|:-------|:------------|
-| rast      | real | > 0.0  | Height (m) of the structure bottom above ground |
+| rast      | real | > 0.0  | Height (m) of the structure bottom above ground (for bridges: of the bridge top) |
 
 ## Configuration keys
 

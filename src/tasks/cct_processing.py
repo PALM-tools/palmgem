@@ -412,11 +412,11 @@ class CctProcessing(BaseTask):
     CCT_DONE_MARK = 'palm-gem: cct geometry complete'
 
     def prepare_cct_flags(self):
-        """ Cut-cell topography runs without LOD2 and 3-D buildings, and only
+        """ Cut-cell topography runs without LOD3 and 3-D buildings, and only
         processes buildings when the landcover still holds some: the CCT
         outline merge and force_building_boundary can remove all of them in a
         small domain, and the wall steps fail on an empty wall table. """
-        self.cfg.update_setting('lod2', False)
+        self.cfg.update_setting('lod3', False)
         self.cfg.update_setting('has_3d_buildings', False)
         n_build = self.fetchone(
             f'select count(*) from "{self.cfg.domain.case_schema}"."{self.cfg.tables.landcover}" '

@@ -127,7 +127,7 @@ begin
                     '                (b.i = g.i-1 and b.j = g.j) OR ' ||
                     '                (b.i = g.i   and b.j = g.j-1) OR ' ||
                     '                (b.i = g.i   and b.j = g.j+1)) and l.type BETWEEN $1 AND $2) ' ||
-								   'GROUP BY b.lid ORDER BY COUNT(*) LIMIT 1) ' ||
+								   'GROUP BY b.lid ORDER BY COUNT(*) DESC LIMIT 1) ' ||  -- the building touching the cell most
 	                    'WHERE g.i = $3 AND g.j = $4', case_schema, grid_table,
 	                    case_schema, grid_table, case_schema, landcover_table);
 

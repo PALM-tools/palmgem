@@ -34,7 +34,7 @@ Two schemas hold all state:
 | `gis_import` | `GisImporter` | `data_imports.vectors/rasters` + the files | `input_schema.imported_*` | — |
 | `urban_atlas_osm` | `UrbanAtlasOSM` | `input_schema` imported landcover (+ OSM footprints if `process_streetmaps`) | `input_schema` landcover/fishnet/streetmap | `gis_import` |
 | `urban_atlas_dem_buildings` | `UrbanAtlasDemBuildings` | DEM + building-height rasters | `case_schema` dem/buildings | `gis_import` |
-| `initialize_domain` | `InitializeDomainTask` | `input_schema` tables + `surface_params_file` CSV (LOD2) | `case_schema.grid` + landcover/buildings/terrain/LSM/USM + `surface_params`; sets capability flags | `gis_import` (+ optional UA/OSM/DEM tasks) |
+| `initialize_domain` | `InitializeDomainTask` | `input_schema` tables + `surface_params_file` CSV (LOD3) | `case_schema.grid` + landcover/buildings/terrain/LSM/USM + `surface_params`; sets capability flags | `gis_import` (+ optional UA/OSM/DEM tasks) |
 | `lad` | `LadGenerator` | `case_schema` trees + grid | `trees_grid` (`lad_*`/`bad_*` columns) | `initialize_domain` |
 | `lai` | `LaiGenerator` | `case_schema` grid + LAI/canopy rasters | `lai`/`canopy_height` columns on grid | `initialize_domain` (+ imported LAI/canopy rasters) |
 | `prepare_slurb` | `PrepareSlurbInputs` | `input_schema` landcover (incl. building-type polygons) + buildings raster | `input_schema` centerline / `building_area` / street-segment tables | `gis_import` |
@@ -49,7 +49,7 @@ Two schemas hold all state:
 
 > The driver tasks (`static_driver`, `slurb_driver`, `cct_processing`/`cct_driver`) depend on
 > a few values that `initialize_domain` normally derives in memory: the **capability flags**
-> (`has_buildings`, `has_3d_buildings`, `has_surface_params`, `lod2`) and the **vertical
+> (`has_buildings`, `has_3d_buildings`, `has_surface_params`, `lod3`) and the **vertical
 > domain geometry** (`domain.oro_min`, and `domain.origin_z` when it is the `-1` auto
 > sentinel). When a driver task is run on its own — i.e. in a *separate process* from
 > `initialize_domain` — these are rebuilt automatically from the persisted `case_schema`

@@ -41,7 +41,7 @@ What it needs and what it changes:
   (`slanted_pars.corner_passes` passes, each cutting corners back by about one
   `edge_segment_length`), the landcover is rebuilt from them and small enclosed courtyards are filled; each merged outline keeps the building type of the original polygon
   it overlaps most;
-- **no LOD2 or 3-D buildings**: with `do_cct` the walls/roofs parametrisation (`lod2`) and the 3-D
+- **no LOD3 or 3-D buildings**: with `do_cct` the walls/roofs parametrisation (`lod3`) and the 3-D
   extras are switched off, even when those inputs exist. Wall and roof properties then come from the
   building type;
 - the terrain next to walls is raised within `slanted_pars.dist2edge` and roof edges are lowered to
@@ -125,7 +125,7 @@ ParaView.
 - `tests/integration/test_cct_pipeline.py`: a synthetic 10 × 10 × 10 m building on flat ground
   (`tests/utils/cct_box_case.py`, about 20 s) must give a watertight mesh with no finding, the roof at the
   building height and the building ids of `building_id`; a driver-only rerun must reuse the geometry. A
-  64 × 64 m patch of the Prague LOD2 example runs as a slow smoke test when `inputs_prague_lod2` is
+  64 × 64 m patch of the Prague LOD3 example runs as a slow smoke test when `inputs_prague_lod2` is
   imported.
 
 ## Known limitations
@@ -142,7 +142,7 @@ ParaView.
 - A few geometry fix-ups rely on heuristics rather than exact construction (terrain raised next to
   walls, roof edges lowered, corner correction).
 - Polygon splitting for mixed-height walls (z1 ≠ z2) and for faces with several top points is incomplete.
-- No LOD2 wall/roof material parametrisation.
+- No LOD3 wall/roof material parametrisation.
 
 None of these affect the default (non-CCT) static-driver workflow. A full model description and
 validation will accompany the upcoming peer-reviewed publication.

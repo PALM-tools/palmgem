@@ -63,13 +63,13 @@ class FakeDB:
 def test_noop_when_all_flags_present():
     """Full single-process run: flags already set -> never touches the DB."""
     cfg = _make_cfg(has_buildings=True, has_3d_buildings=True,
-                    has_surface_params=True, lod2=True, has_trees=True)
+                    has_surface_params=True, lod3=True, has_trees=True)
     db = FakeDB()
     ensure_capability_flags(cfg, db)
     assert db.queried is False
     # values are left exactly as initialize_domain set them
     assert cfg.has_buildings is True
-    assert cfg.lod2 is True
+    assert cfg.lod3 is True
     assert cfg.has_trees is True
 
 
@@ -93,7 +93,7 @@ def test_buildings_from_landcover_rows():
     assert cfg.has_buildings is True
     assert cfg.has_3d_buildings is False
     assert cfg.has_surface_params is False
-    assert cfg.lod2 is False
+    assert cfg.lod3 is False
 
 
 def test_buildings_from_raster_without_count():
@@ -104,23 +104,23 @@ def test_buildings_from_raster_without_count():
     assert cfg.has_buildings is True
 
 
-def test_lod2_when_surface_params_and_geometry_present():
+def test_lod3_when_surface_params_and_geometry_present():
     cfg = _make_cfg()
     db = FakeDB(tables={'surface_params', 'landcover', 'roofs', 'walls'},
                 columns={('landcover', 'catland')})
     ensure_capability_flags(cfg, db)
     assert cfg.has_surface_params is True
-    assert cfg.lod2 is True
+    assert cfg.lod3 is True
 
 
-def test_lod2_disabled_by_surface_fractions():
+def test_lod3_disabled_by_surface_fractions():
     cfg = _make_cfg()
     cfg.landcover.update_setting('surface_fractions', True)
     db = FakeDB(tables={'surface_params', 'landcover', 'roofs', 'walls'},
                 columns={('landcover', 'catland')})
     ensure_capability_flags(cfg, db)
     assert cfg.has_surface_params is True
-    assert cfg.lod2 is False
+    assert cfg.lod3 is False
 
 
 def test_3d_buildings_when_extras_present():

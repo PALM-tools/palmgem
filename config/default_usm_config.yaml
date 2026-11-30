@@ -4,13 +4,13 @@
 # zwall_norm: [0.0242, 0.0969, 0.346, 1.0] | wintrans: 0.8
 # indoor_temp: 297 | outdoor_temp: 295 | ground_floor_height: 3
 
-# Surface physical parameters (LOD2). A material-properties lookup table keyed
+# Surface physical parameters (LOD3). A material-properties lookup table keyed
 # by integer `code` (referenced from landcover `catland` and wall/roof category
 # columns). Shipped as a CSV so it stays compact and spreadsheet-editable; the
 # `initialize_domain` task reads it and builds the PostGIS `surface_params`
-# table in the case schema. LOD2 surface params are only applied when the input
+# table in the case schema. LOD3 surface params are only applied when the input
 # landcover carries a `catland` column. Point this at your own CSV (absolute, or
-# relative to the config/ directory) to override the defaults. See docs/lod2.md.
+# relative to the config/ directory) to override the defaults. See docs/lod3.md.
 surface_params_file: 'surface_params.csv'
 
 walls:
